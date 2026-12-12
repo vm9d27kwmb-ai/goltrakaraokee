@@ -23,7 +23,10 @@ router.post('/search', (req, res) => {
         htmlData = htmlData.replace('{{videos}}', result.join('<br>'));
         htmlData = htmlData.replace('{{singer}}', name);
         res.send(htmlData);
-    })
+    }).catch(error => {
+        console.error('Error buscando canciones en YouTube:', error);
+        res.status(502).send('No se pudo buscar en YouTube. Comprueba la conexión e inténtalo de nuevo.');
+    });
 });
 
 router.post('/lista-canciones', (req, res) => {
@@ -119,9 +122,18 @@ router.post('/currentSong', (req, res) => {
  * Lee el fichero currentSong.txt si existe y devuelve un objeto con el cantante y el título de la canción.
  */
 router.get('/getCurrentSong', (req, res) => {
-    const fileText = fs.readFileSync('currentSong.txt', 'utf8');
-    const data = fileText.split('\t');
-    res.send({title: data[0], singer: data[1]});
+    try {
+        if (!fs.existsSync('currentSong.txt')) {
+            res.send({title: '', singer: ''});
+            return;
+        }
+
+        const [title = '', singer = ''] = fs.readFileSync('currentSong.txt', 'utf8').split('\t');
+        res.send({title, singer});
+    } catch (error) {
+        console.error('error reading current song', error);
+        res.status(500).send({error: 'No se pudo leer la canción actual.'});
+    }
 })
 const readHtml = (htmlFileName) => {
     const css = fs.readFileSync('./html/styles.css', 'utf8');

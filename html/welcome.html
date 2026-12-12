@@ -102,8 +102,11 @@
 
     async function actualizoCurrentSong() {
         try {
-            const data = await fetch('/getCurrentSong', {method: 'GET'});
-            const song = await data.json();
+            const response = await fetch('/getCurrentSong', {method: 'GET'});
+            if (!response.ok) {
+                throw new Error('Error en la respuesta');
+            }
+            const song = await response.json();
 
             // Validar que existan las propiedades antes de usar trim()
             const title = (song.title || 'ninguno').trim();
